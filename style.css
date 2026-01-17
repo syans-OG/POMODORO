@@ -1,0 +1,860 @@
+:root {
+    /* Default Theme (Red) */
+    --primary-color: #D9381E;
+    --primary-shadow: #9E2214;
+    --primary-highlight: #FF6B52;
+
+    --bg-color: #F8EBD8;
+    --dial-white: #FDF5E6;
+    --text-dark: #2C1A1D;
+
+    /* Variable Mappings */
+    --tomato-red: var(--primary-color);
+    --tomato-shadow: var(--primary-shadow);
+    --tomato-highlight: var(--primary-highlight);
+    --accent-green: #4D7C2A;
+
+    /* UI Surface Vars (Missing previously) */
+    --surface-card: #ffffff;
+    --surface-border: rgba(0, 0, 0, 0.1);
+    --surface-hover: rgba(0, 0, 0, 0.05);
+    --text-muted: #6366f1;
+    /* Placeholder */
+    --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+}
+
+/* Ocean Theme */
+body.theme-ocean {
+    --primary-color: #0984e3;
+    --primary-shadow: #076cab;
+    --primary-highlight: #74b9ff;
+    --bg-color: #dfe6e9;
+    --text-dark: #2C1A1D;
+}
+
+/* Forest Theme */
+body.theme-forest {
+    --primary-color: #00b894;
+    --primary-shadow: #008f72;
+    --primary-highlight: #55efc4;
+    --bg-color: #f0fdf4;
+    --text-dark: #2C1A1D;
+}
+
+/* Purple Theme */
+body.theme-purple {
+    --primary-color: #6c5ce7;
+    --primary-shadow: #4834d4;
+    --primary-highlight: #a29bfe;
+    --bg-color: #2d3436;
+    --text-dark: #dfe6e9;
+    --dial-white: #636e72;
+    --surface-card: #2c2c3e;
+    --surface-border: #444;
+}
+
+/* Global Transition */
+body {
+    transition: background-color 0.5s ease, color 0.5s ease;
+}
+
+* {
+    transition: background-color 0.3s ease, border-color 0.3s ease, color 0.3s ease;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-dark);
+    display: flex;
+    justify-content: center;
+    min-height: 100vh;
+    overflow-x: hidden;
+}
+
+.app-container {
+    width: 100%;
+    max-width: 480px;
+    padding: 2rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2rem;
+}
+
+/* Header */
+.app-header {
+    text-align: center;
+    width: 100%;
+}
+
+.app-header h1 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.5rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-dark);
+    letter-spacing: -0.02em;
+}
+
+.stats-pill {
+    background: rgba(0, 0, 0, 0.05);
+    display: inline-flex;
+    padding: 0.25rem 0.75rem;
+    border-radius: 100px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: rgba(44, 26, 29, 0.6);
+}
+
+.divider {
+    margin: 0 0.5rem;
+    opacity: 0.3;
+}
+
+/* Timer Stage */
+.timer-stage {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin: 1rem 0;
+}
+
+/* The Green Stem */
+.stem-leaf {
+    position: absolute;
+    top: -25px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 60px;
+    height: 40px;
+    background: radial-gradient(circle at 50% 100%, #6BA93B, #4D7C2A);
+    border-radius: 50% 50% 10% 10%;
+    z-index: 9;
+    /* Create a jagged leaf shape with clip-path or pseudo elements if needed, 
+       but basic rounded shape works for minimal icon style */
+    clip-path: polygon(20% 0%, 50% 15%, 80% 0%, 100% 40%, 85% 100%, 15% 100%, 0% 40%);
+    box-shadow: 0 5px 10px rgba(0, 0, 0, 0.1);
+}
+
+/* The Fixed Pointer */
+.pointer-triangle {
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 0;
+    height: 0;
+    border-left: 12px solid transparent;
+    border-right: 12px solid transparent;
+    border-top: 18px solid white;
+    z-index: 10;
+    filter: drop-shadow(0 2px 2px rgba(0, 0, 0, 0.2));
+}
+
+/* The Tomato Body */
+.tomato-body {
+    width: 280px;
+    height: 280px;
+    background: radial-gradient(circle at 30% 30%, var(--tomato-highlight), var(--tomato-red), var(--tomato-shadow));
+    border-radius: 50%;
+    position: relative;
+    box-shadow:
+        0 20px 40px rgba(158, 34, 20, 0.3),
+        inset 0 -10px 20px rgba(0, 0, 0, 0.2);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+    /* Clips the rotating dial */
+}
+
+/* The Rotating Dial */
+.dial-container {
+    width: 100%;
+    height: 100%;
+    position: relative;
+    border-radius: 50%;
+    will-change: transform;
+    transition: transform 1s cubic-bezier(0.25, 0.1, 0.25, 1);
+    /* Initial smooth rotation */
+}
+
+/* Applied via JS for smooth linear movement during timer */
+.dial-container.ticking {
+    transition: transform 1s linear;
+}
+
+.dial-face {
+    width: 100%;
+    height: 100%;
+    position: relative;
+}
+
+/* Ticks logic handled by JS to place them circle */
+.tick {
+    position: absolute;
+    left: 50%;
+    top: 0;
+    width: 2px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.8);
+    transform-origin: 50% 140px;
+    /* 140px = half of width 280px */
+}
+
+.tick.major {
+    height: 18px;
+    width: 3px;
+    background: #fff;
+}
+
+/* Numbers */
+.dial-number {
+    position: absolute;
+    left: 50%;
+    top: 24px;
+    /* Distance from edge */
+    transform: translateX(-50%);
+    color: #fff;
+    font-size: 1rem;
+    font-weight: 700;
+    font-family: 'Outfit', sans-serif;
+    transform-origin: 50% 116px;
+    /* 140 - 24 */
+}
+
+/* Central Grip */
+.dial-grip {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 120px;
+    height: 120px;
+    background: radial-gradient(circle at 50% 50%, #E6E6E6, #CCCCCC);
+    border-radius: 50%;
+    box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.1),
+        inset 0 2px 4px rgba(255, 255, 255, 1);
+    z-index: 5;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+/* The grip ridge for "turning" */
+.grip-texture {
+    width: 12px;
+    height: 70px;
+    background: rgba(0, 0, 0, 0.1);
+    border-radius: 10px;
+    box-shadow: inset 1px 1px 2px rgba(0, 0, 0, 0.1);
+}
+
+/* Digital Display */
+.digital-display {
+    font-size: 3rem;
+    font-weight: 800;
+    font-family: 'Outfit', sans-serif;
+    color: var(--tomato-red);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Controls */
+.controls-container {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+}
+
+.mode-toggles {
+    display: flex;
+    gap: 0.5rem;
+    background: rgba(0, 0, 0, 0.05);
+    padding: 0.25rem;
+    border-radius: 100px;
+}
+
+.mode-btn {
+    border: none;
+    background: transparent;
+    padding: 0.5rem 1rem;
+    border-radius: 100px;
+    cursor: pointer;
+    font-family: 'Inter', sans-serif;
+    font-weight: 600;
+    font-size: 0.875rem;
+    color: rgba(44, 26, 29, 0.6);
+    transition: all 0.2s;
+}
+
+.mode-btn.active {
+    background: #fff;
+    color: var(--tomato-red);
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+}
+
+/* Timer Controls */
+.controls {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1.5rem;
+    margin-top: 1rem;
+    width: 100%;
+}
+
+.primary-btn {
+    background: var(--tomato-red);
+    color: white;
+    border: none;
+    padding: 1rem 3rem;
+    font-size: 1.25rem;
+    font-weight: 600;
+    border-radius: 100px;
+    cursor: pointer;
+    box-shadow: 0 4px 15px rgba(217, 56, 30, 0.4);
+    transition: transform 0.2s, box-shadow 0.2s;
+    font-family: 'Outfit', sans-serif;
+}
+
+.primary-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(217, 56, 30, 0.5);
+    background: var(--tomato-highlight);
+}
+
+.secondary-controls {
+    display: flex;
+    gap: 1rem;
+    justify-content: center;
+}
+
+.secondary-btn {
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    color: var(--text-dark);
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.secondary-btn:hover {
+    background: var(--surface-hover);
+    transform: scale(1.1);
+}
+
+.secondary-btn svg {
+    width: 20px;
+    height: 20px;
+    stroke-width: 2;
+}
+
+@media (max-width: 380px) {
+    .timer-stage {
+        width: 260px;
+        height: 260px;
+    }
+
+    .tomato-body {
+        width: 240px;
+        height: 240px;
+    }
+
+    .tick {
+        transform-origin: 50% 120px;
+    }
+
+    .dial-number {
+        transform-origin: 50% 96px;
+    }
+}
+
+/* =========================================
+   New Features Phase 2 Styles
+   ========================================= */
+
+/* Active Task Display */
+.active-task-display {
+    text-align: center;
+    margin-bottom: -1rem;
+    z-index: 5;
+    animation: fadeIn 0.5s ease;
+}
+
+.hidden {
+    display: none !important;
+}
+
+.focus-label {
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    color: rgba(44, 26, 29, 0.5);
+    font-weight: 700;
+}
+
+#current-task-name {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+    color: var(--text-dark);
+    margin-top: 0.25rem;
+}
+
+/* Task Section */
+.task-section {
+    width: 100%;
+    background: rgba(255, 255, 255, 0.5);
+    padding: 1.5rem;
+    border-radius: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.03);
+}
+
+.task-header {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.task-header h2 {
+    font-family: 'Outfit', sans-serif;
+    font-size: 1.25rem;
+}
+
+.add-task-row {
+    display: flex;
+    gap: 0.5rem;
+}
+
+#new-task-input {
+    flex: 1;
+    padding: 0.5rem 1rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    font-family: 'Inter', sans-serif;
+    background: white;
+}
+
+#new-task-est {
+    width: 60px;
+    padding: 0.5rem;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    text-align: center;
+    font-family: 'Inter', sans-serif;
+}
+
+.mini-btn {
+    background: var(--text-dark);
+    color: white;
+    border: none;
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.875rem;
+    font-family: 'Inter', sans-serif;
+}
+
+.mini-btn-outline {
+    background: transparent;
+    color: var(--text-dark);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    padding: 0.5rem;
+    border-radius: 8px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Task List */
+.task-list {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.task-item {
+    display: flex;
+    align-items: center;
+    padding: 1rem;
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 0.75rem;
+    border: 1px solid transparent;
+    transition: all 0.2s;
+    cursor: move;
+    /* Drag cursor */
+    border-left: 4px solid transparent;
+    transition: all 0.2s;
+}
+
+.task-item.active-task {
+    border-left-color: var(--tomato-red);
+    background: #fff5f5;
+}
+
+.task-item.completed {
+    opacity: 0.6;
+    text-decoration: line-through;
+}
+
+.task-info {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    flex: 1;
+}
+
+.task-check {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    border: 2px solid rgba(0, 0, 0, 0.2);
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+}
+
+.task-item.completed .task-check {
+    background: var(--accent-green);
+    border-color: var(--accent-green);
+}
+
+.task-est {
+    font-weight: 600;
+    color: rgba(44, 26, 29, 0.4);
+    font-size: 0.875rem;
+}
+
+.delete-task-btn {
+    background: transparent;
+    border: none;
+    color: #999;
+    cursor: pointer;
+    padding: 4px;
+    font-size: 1.25rem;
+}
+
+.delete-task-btn:hover {
+    color: var(--tomato-red);
+}
+
+/* Modal */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(44, 26, 29, 0.4);
+    backdrop-filter: blur(4px);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+}
+
+.modal-content {
+    background: var(--bg-color);
+    width: 90%;
+    max-width: 400px;
+    padding: 2rem;
+    border-radius: 24px;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.2);
+    animation: slideUp 0.3s ease;
+}
+
+.modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1.5rem;
+}
+
+.close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.setting-group {
+    margin-bottom: 1.5rem;
+}
+
+.setting-group label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.setting-group h4 {
+    margin-bottom: 0.5rem;
+    font-family: 'Outfit', sans-serif;
+}
+
+.ambient-controls {
+    display: flex;
+    gap: 0.5rem;
+    align-items: center;
+}
+
+#ambient-select {
+    padding: 0.5rem;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+}
+
+@keyframes slideUp {
+    from {
+        transform: translateY(20px);
+        opacity: 0;
+    }
+
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+/* =========================================
+   Music Toggle FAB (Minimal)
+   ========================================= */
+.music-toggle-fab {
+    position: fixed;
+    bottom: 25px;
+    left: 25px;
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: var(--surface-card);
+    border: 1px solid var(--surface-border);
+    box-shadow: var(--shadow-md);
+    color: var(--text-muted);
+    cursor: pointer;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    z-index: 100;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.music-toggle-fab:hover {
+    transform: scale(1.1);
+    background: var(--surface-hover);
+    color: var(--text-dark);
+}
+
+.music-toggle-fab.active {
+    background: var(--tomato-red);
+    color: white;
+    box-shadow: 0 0 15px rgba(235, 77, 75, 0.4);
+    border-color: var(--tomato-red);
+    animation: pulse-glow 2s infinite;
+}
+
+@keyframes pulse-glow {
+    0% {
+        box-shadow: 0 0 0 0 rgba(235, 77, 75, 0.4);
+    }
+
+    70% {
+        box-shadow: 0 0 0 10px rgba(235, 77, 75, 0);
+    }
+
+    100% {
+        box-shadow: 0 0 0 0 rgba(235, 77, 75, 0);
+    }
+}
+
+/* =========================================
+   Settings Modal Styles
+   ========================================= */
+.timer-inputs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.input-col {
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+}
+
+.input-col label {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+}
+
+.input-col input {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid var(--surface-border);
+    border-radius: 8px;
+    background: var(--bg-light);
+    color: var(--text-dark);
+    font-family: inherit;
+    font-weight: 600;
+}
+
+/* Theme Selector */
+.theme-selector {
+    display: flex;
+    gap: 15px;
+    margin-top: 10px;
+}
+
+.theme-btn {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 2px solid transparent;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+}
+
+.theme-btn:hover {
+    transform: scale(1.1);
+}
+
+.theme-btn.active {
+    border-color: var(--text-dark);
+    box-shadow: 0 0 0 2px var(--surface-card), 0 0 0 4px var(--primary-color);
+}
+
+.ambient-controls {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+#setting-volume {
+    width: 100%;
+    accent-color: var(--tomato-red);
+}
+
+.embed-container,
+.music-widget {
+    display: none !important;
+}
+
+/* =========================================
+   Focus Mode Styles
+   ========================================= */
+body.focus-mode .app-header,
+body.focus-mode .session-info-pill,
+body.focus-mode .mode-selector,
+body.focus-mode #reset-btn,
+body.focus-mode #settings-btn,
+body.focus-mode .task-container,
+body.focus-mode .music-toggle-fab {
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.5s ease;
+}
+
+body.focus-mode {
+    justify-content: center;
+    align-items: center;
+    overflow: hidden;
+}
+
+body.focus-mode .app-container {
+    max-width: 100vw;
+    height: 100vh;
+    padding: 0;
+    justify-content: center;
+}
+
+body.focus-mode .timer-stage {
+    transform: scale(1.5);
+    transition: transform 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+body.focus-mode #toggle-btn {
+    transform: scale(1.2);
+    margin-top: 2rem;
+}
+
+body.focus-mode #focus-mode-btn {
+    opacity: 0.3;
+    transition: opacity 0.3s;
+}
+
+body.focus-mode #focus-mode-btn:hover {
+    opacity: 1;
+}
+
+/* =========================================
+   Animations & Effects
+   ========================================= */
+@keyframes pop {
+    0% {
+        transform: scale(1);
+    }
+
+    50% {
+        transform: scale(1.1);
+    }
+
+    100% {
+        transform: scale(1);
+    }
+}
+
+@keyframes celebrate {
+    0% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+
+    50% {
+        transform: scale(1.2);
+        filter: brightness(1.2) hue-rotate(90deg);
+    }
+
+    100% {
+        transform: scale(1);
+        filter: brightness(1);
+    }
+}
+
+.timer-pop {
+    animation: celebrate 0.5s ease-out;
+}
+
+.tomato-hue-shift {
+    transition: filter 1s linear;
+}
